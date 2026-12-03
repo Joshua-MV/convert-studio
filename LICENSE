@@ -1,0 +1,11 @@
+Copyright (c) 2026 Joshua Varghese. All rights reserved.
+
+The source code in this repository is published for reference only. No licence is granted to copy, modify,
+distribute, sublicense or sell it, or to publish builds of it, in whole or in part, without prior written
+permission from the copyright holder.
+
+Convert Studio is available from the Microsoft Store.
+
+Third-party components keep their own licences and are not covered by this notice. In particular, FFmpeg is
+licensed under the GNU Lesser General Public License v3 and is not included in this repository; see
+THIRD_PARTY_LICENSES.md and tools/update-ffmpeg.ps1.
