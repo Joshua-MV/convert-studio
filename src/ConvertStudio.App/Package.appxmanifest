@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX package manifest for Microsoft Store distribution.
+  Identity values come from Partner Center > Product management > Product identity (app Store ID 9N0S2V9RJQSZ).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="JoshuaVarghese.ConvertStudio"
+    Publisher="CN=9984694D-10C8-4BCA-9DC8-93575E374E0A"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>Convert Studio</DisplayName>
+    <PublisherDisplayName>Joshua Varghese</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Convert and compress video, audio and images privately on your PC.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-GB" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+      Executable="$targetnametoken$.exe"
+      EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="Convert Studio"
+        Description="Convert and compress video, audio and images privately on your PC."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Convert Studio" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#141414" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!--
+      runFullTrust is required for every packaged WinUI 3 desktop app. No broadFileSystemAccess, no internetClient,
+      no webcam/microphone: the user grants access to individual files and folders through pickers or drag and drop.
+    -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

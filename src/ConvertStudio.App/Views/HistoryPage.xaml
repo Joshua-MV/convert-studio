@@ -1,0 +1,127 @@
+<Page
+    x:Class="ConvertStudio.Views.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ConvertStudio.ViewModels"
+    Background="Transparent">
+
+    <Grid Padding="32,28,32,24" RowSpacing="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="8">
+                <TextBlock Text="History" Style="{StaticResource CsPageTitleStyle}" />
+                <TextBlock Text="A private list of your conversions, stored only on this PC. It never contains the files themselves." Style="{StaticResource CsPageSubtitleStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <DropDownButton Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" AutomationProperties.Name="Export report">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xEDE1;" FontSize="13" />
+                        <TextBlock Text="Export report" />
+                        <Border Style="{StaticResource CsPillStyle}" Visibility="{x:Bind ViewModel.CanExport, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+                            <TextBlock Text="PREMIUM" Style="{StaticResource CsPillTextStyle}" />
+                        </Border>
+                    </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem Text="Web page (.html)" Command="{x:Bind ViewModel.ExportCommand}" CommandParameter="html" />
+                            <MenuFlyoutItem Text="Spreadsheet (.csv)" Command="{x:Bind ViewModel.ExportCommand}" CommandParameter="csv" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <Button Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ClearCommand}" AutomationProperties.Name="Clear history">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                        <TextBlock Text="Clear history" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <AutoSuggestBox PlaceholderText="Search by file name" QueryIcon="Find" Text="{x:Bind ViewModel.Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Search history" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}" Style="{StaticResource CsCaptionStyle}" VerticalAlignment="Center" />
+        </Grid>
+
+        <InfoBar Grid.Row="2" VerticalAlignment="Top" IsOpen="{x:Bind ViewModel.HistoryDisabled, Mode=OneWay}" IsClosable="False" Severity="Informational"
+                 Title="History is turned off" Message="New conversions aren't being recorded.">
+            <InfoBar.ActionButton>
+                <Button Content="Settings" Command="{x:Bind ViewModel.OpenSettingsCommand}" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380"
+                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+            <Grid Width="56" Height="56" HorizontalAlignment="Center">
+                <Ellipse Fill="{ThemeResource CsSurfaceSubtleBrush}" />
+                <FontIcon Glyph="&#xE81C;" FontSize="22" Foreground="{ThemeResource CsTextTertiaryBrush}" />
+            </Grid>
+            <TextBlock Text="No conversions yet" HorizontalAlignment="Center" Style="{StaticResource CsSectionTitleStyle}" FontSize="16" />
+            <TextBlock Text="Finished conversions are listed here so you can find your files again." TextAlignment="Center" Style="{StaticResource CsSecondaryStyle}" />
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource CsPanelStyle}" VerticalAlignment="Top"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+            <ListView ItemsSource="{x:Bind ViewModel.Items}" SelectionMode="None" ItemContainerStyle="{StaticResource CsRowItemStyle}" Padding="0,4">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                        <Grid Padding="16,10" ColumnSpacing="16">
+                            <Grid.ContextFlyout>
+                                <MenuFlyout>
+                                    <MenuFlyoutItem Text="Open file" Click="OnOpen" Tag="{x:Bind}" IsEnabled="{x:Bind OutputExists}" />
+                                    <MenuFlyoutItem Text="Show in folder" Click="OnReveal" Tag="{x:Bind}" />
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem Text="Remove from history" Click="OnRemove" Tag="{x:Bind}" />
+                                </MenuFlyout>
+                            </Grid.ContextFlyout>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="1.4*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource CsSuccessBrush}" Visibility="{x:Bind IsCompleted}" />
+                            <FontIcon Glyph="&#xEA39;" FontSize="13" Foreground="{ThemeResource CsDangerBrush}" Visibility="{x:Bind IsFailed}" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind OutputName}" Style="{StaticResource CsBodyStyle}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource CsCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                    <Run Text="from " /><Run Text="{x:Bind SourceName}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Route}" Style="{StaticResource CsBodyStyle}" FontSize="13" />
+                                <TextBlock Text="{x:Bind StatusText}" Style="{StaticResource CsCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind SizeText}" Style="{StaticResource CsBodyStyle}" FontSize="13" />
+                                <TextBlock Text="{x:Bind When}" Style="{StaticResource CsCaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE8A7;" ToolTipService.ToolTip="Open file"
+                                        Click="OnOpen" Tag="{x:Bind}" IsEnabled="{x:Bind OutputExists}" AutomationProperties.Name="Open file" />
+                                <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE838;" ToolTipService.ToolTip="Show in folder"
+                                        Click="OnReveal" Tag="{x:Bind}" AutomationProperties.Name="Show in folder" />
+                                <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE711;" ToolTipService.ToolTip="Remove from history"
+                                        Click="OnRemove" Tag="{x:Bind}" AutomationProperties.Name="Remove from history" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</Page>

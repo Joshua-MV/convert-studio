@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- Convert Studio mark: an open ring "C" (the file) with a signal-orange square (the output) in its gap. -->
+  <rect width="64" height="64" rx="13" fill="#262625"/>
+  <path d="M43.49 22.36 A15 15 0 1 0 43.49 41.64" fill="none" stroke="#EDEDEA" stroke-width="9"/>
+  <rect x="42.5" y="27.5" width="9" height="9" rx="1" fill="#FF6B3D"/>
+</svg>

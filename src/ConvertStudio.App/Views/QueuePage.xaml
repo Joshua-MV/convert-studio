@@ -1,0 +1,242 @@
+<Page
+    x:Class="ConvertStudio.Views.QueuePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ConvertStudio.ViewModels"
+    Background="Transparent">
+
+    <Page.Resources>
+        <Style x:Key="JobContainerStyle" TargetType="ListViewItem" BasedOn="{StaticResource CsRowItemStyle}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="LegendSwatch" TargetType="Border">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="4" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="32,28,32,0" RowSpacing="20" MaxWidth="1064" HorizontalAlignment="Left">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="10">
+                <TextBlock Text="Queue" Style="{StaticResource CsPageTitleStyle}" />
+                <TextBlock Text="Conversions run in the background at low priority, so you can keep working." Style="{StaticResource CsPageSubtitleStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Visibility="{x:Bind ViewModel.HasJobs, Mode=OneWay}">
+                <Button Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.TogglePauseCommand}" IsEnabled="{x:Bind ViewModel.HasActive, Mode=OneWay}"
+                        ToolTipService.ToolTip="Pausing suspends running conversions and holds the rest"
+                        AutomationProperties.Name="{x:Bind PauseText(ViewModel.IsQueuePaused), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{x:Bind PauseGlyph(ViewModel.IsQueuePaused), Mode=OneWay}" FontSize="12" />
+                        <TextBlock Text="{x:Bind PauseText(ViewModel.IsQueuePaused), Mode=OneWay}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.CancelAllCommand}" AutomationProperties.Name="Cancel all"
+                        IsEnabled="{x:Bind ViewModel.HasActive, Mode=OneWay}" Content="Cancel all" />
+                <Button Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ClearFinishedCommand}"
+                        IsEnabled="{x:Bind ViewModel.HasFinished, Mode=OneWay}" AutomationProperties.Name="Clear finished" Content="Clear finished" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Overall: counts, savings so far, one segment per file -->
+        <Border Grid.Row="1" Style="{StaticResource CsCardStyle}" Visibility="{x:Bind ViewModel.HasJobs, Mode=OneWay}">
+            <StackPanel Spacing="12">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{x:Bind ViewModel.OverallText, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource CsTextPrimaryBrush}" />
+                        <TextBlock Text="·" FontSize="15" Foreground="{ThemeResource CsTextSecondaryBrush}"
+                                   Visibility="{x:Bind ViewModel.FailedText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                        <TextBlock Text="{x:Bind ViewModel.FailedText, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource CsDangerBrush}"
+                                   Visibility="{x:Bind ViewModel.FailedText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SoFarText, Mode=OneWay}" Style="{StaticResource CsCaptionStyle}" VerticalAlignment="Center"
+                               Visibility="{x:Bind ViewModel.SoFarText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                    <HyperlinkButton Grid.Column="2" Content="Retry failed" Padding="4,0" FontSize="13" Command="{x:Bind ViewModel.RetryFailedCommand}"
+                                     Visibility="{x:Bind ViewModel.HasFailed, Mode=OneWay}" />
+                </Grid>
+                <!-- Filled from code: one segment per job, or a stacked bar when there are many -->
+                <Grid x:Name="SegmentBar" Height="6" ColumnSpacing="4" AutomationProperties.Name="Overall progress" />
+                <StackPanel Orientation="Horizontal" Spacing="18">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Style="{StaticResource LegendSwatch}" Background="{ThemeResource CsSuccessBrush}" />
+                        <TextBlock Text="Done" FontSize="11" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Style="{StaticResource LegendSwatch}" Background="{ThemeResource CsAccentBrush}" />
+                        <TextBlock Text="Converting" FontSize="11" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Style="{StaticResource LegendSwatch}" Background="{ThemeResource CsDangerBrush}" />
+                        <TextBlock Text="Failed" FontSize="11" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Style="{StaticResource LegendSwatch}" Background="{ThemeResource CsBorderStrongBrush}" />
+                        <TextBlock Text="Waiting" FontSize="11" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Empty -->
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380" Margin="0,0,0,60"
+                    Visibility="{x:Bind ViewModel.HasJobs, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+            <Grid Width="56" Height="56" HorizontalAlignment="Center">
+                <Ellipse Fill="{ThemeResource CsSurfaceHoverBrush}" />
+                <FontIcon Glyph="&#xE8FD;" FontSize="22" Foreground="{ThemeResource CsTextTertiaryBrush}" />
+            </Grid>
+            <TextBlock Text="Nothing in the queue" HorizontalAlignment="Center" Style="{StaticResource CsSectionTitleStyle}" FontSize="16" />
+            <TextBlock Text="Files you convert appear here with live progress. Go to Convert to add some." TextAlignment="Center"
+                       Style="{StaticResource CsSecondaryStyle}" />
+            <Button Content="Go to Convert" HorizontalAlignment="Center" Style="{StaticResource CsSecondaryButtonStyle}" Click="OnGoConvert" />
+        </StackPanel>
+
+        <!-- Jobs -->
+        <ListView Grid.Row="2" ItemsSource="{x:Bind ViewModel.Jobs}" SelectionMode="None" Padding="0,0,0,24"
+                  ItemContainerStyle="{StaticResource JobContainerStyle}" Visibility="{x:Bind ViewModel.HasJobs, Mode=OneWay}">
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection>
+                    <AddDeleteThemeTransition />
+                    <RepositionThemeTransition />
+                </TransitionCollection>
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:JobViewModel">
+                    <Grid CornerRadius="10">
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Open file" Command="{x:Bind OpenFileCommand}" IsEnabled="{x:Bind IsCompleted, Mode=OneWay}" />
+                                <MenuFlyoutItem Text="Show in folder" Command="{x:Bind RevealCommand}" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem Text="Retry" Command="{x:Bind RetryCommand}" IsEnabled="{x:Bind CanRetry, Mode=OneWay}" />
+                                <MenuFlyoutItem Text="Cancel" Command="{x:Bind CancelCommand}" IsEnabled="{x:Bind IsActive, Mode=OneWay}" />
+                                <MenuFlyoutItem Text="Remove from list" Command="{x:Bind RemoveCommand}" IsEnabled="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBool}}" />
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
+                        <!-- Card; the border tints while running (signal) or after a failure (red) -->
+                        <Border CornerRadius="10" BorderThickness="1" Background="{ThemeResource CsSurfaceBrush}" BorderBrush="{ThemeResource CsBorderBrush}" />
+                        <Border CornerRadius="10" BorderThickness="1" BorderBrush="{ThemeResource CsAccentBorderBrush}" Visibility="{x:Bind IsRunning, Mode=OneWay}" />
+                        <Border CornerRadius="10" BorderThickness="1" BorderBrush="{ThemeResource CsDangerBorderBrush}" Visibility="{x:Bind IsFailed, Mode=OneWay}" />
+
+                        <StackPanel Padding="16" Spacing="12">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="64" Height="44" CornerRadius="5" Background="{ThemeResource CsSurfaceHoverBrush}">
+                                    <Grid>
+                                        <FontIcon Glyph="{x:Bind KindGlyph}" FontSize="16" Foreground="{ThemeResource CsTextTertiaryBrush}" />
+                                        <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="UniformToFill" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Name}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource CsTextPrimaryBrush}"
+                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind Route, Mode=OneWay}" Style="{StaticResource CsCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <!-- Status: plain, running (signal), done (green) or failed (red) -->
+                                <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,4,0">
+                                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CsTextSecondaryBrush}"
+                                               Visibility="{x:Bind ShowPlainStatus, Mode=OneWay}" />
+                                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CsAccentTextBrush}"
+                                               Visibility="{x:Bind IsRunning, Mode=OneWay}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind IsCompleted, Mode=OneWay}">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource CsSuccessBrush}" />
+                                        <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CsSuccessBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind IsFailed, Mode=OneWay}">
+                                        <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource CsDangerBrush}" />
+                                        <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource CsDangerBrush}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE769;" ToolTipService.ToolTip="Pause"
+                                            Command="{x:Bind PauseCommand}" Visibility="{x:Bind IsRunning, Mode=OneWay}" AutomationProperties.Name="Pause" />
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE768;" ToolTipService.ToolTip="Resume"
+                                            Command="{x:Bind ResumeCommand}" Visibility="{x:Bind IsPaused, Mode=OneWay}" AutomationProperties.Name="Resume" />
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE711;" FontSize="12" ToolTipService.ToolTip="Cancel"
+                                            Command="{x:Bind CancelCommand}" Visibility="{x:Bind IsActive, Mode=OneWay}" AutomationProperties.Name="Cancel" />
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE72C;" ToolTipService.ToolTip="Retry"
+                                            Command="{x:Bind RetryCommand}" Visibility="{x:Bind CanRetry, Mode=OneWay}" AutomationProperties.Name="Retry" />
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE8A7;" ToolTipService.ToolTip="Open file"
+                                            Command="{x:Bind OpenFileCommand}" Visibility="{x:Bind IsCompleted, Mode=OneWay}" AutomationProperties.Name="Open file" />
+                                    <Button Style="{StaticResource CsIconButtonStyle}" Content="&#xE838;" ToolTipService.ToolTip="Show in folder"
+                                            Command="{x:Bind RevealCommand}" Visibility="{x:Bind IsCompleted, Mode=OneWay}" AutomationProperties.Name="Show in folder" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Running -->
+                            <ProgressBar Value="{x:Bind ProgressPercent, Mode=OneWay}" Maximum="100" MinHeight="4"
+                                         IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}" ShowPaused="{x:Bind IsPaused, Mode=OneWay}"
+                                         Visibility="{x:Bind ShowProgress, Mode=OneWay}" AutomationProperties.Name="Progress" />
+                            <TextBlock Text="{x:Bind DetailText, Mode=OneWay}" Style="{StaticResource CsCaptionStyle}"
+                                       Visibility="{x:Bind DetailText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+
+                            <!-- Done: before and after -->
+                            <Grid ColumnSpacing="12" RowSpacing="6" Visibility="{x:Bind IsCompleted, Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="72" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Before" FontSize="12" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                                <Grid Grid.Column="1" Height="8" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{x:Bind BeforeFill, Mode=OneWay}" />
+                                        <ColumnDefinition Width="{x:Bind BeforeRest, Mode=OneWay}" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border CornerRadius="2" Background="{ThemeResource CsBorderStrongBrush}" />
+                                </Grid>
+                                <TextBlock Grid.Column="2" Text="{x:Bind BeforeText, Mode=OneWay}" FontSize="12" HorizontalAlignment="Right"
+                                           Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                                <TextBlock Grid.Row="1" Text="After" FontSize="12" Foreground="{ThemeResource CsTextSecondaryBrush}" />
+                                <Grid Grid.Row="1" Grid.Column="1" Height="8" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{x:Bind AfterFill, Mode=OneWay}" />
+                                        <ColumnDefinition Width="{x:Bind AfterRest, Mode=OneWay}" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border CornerRadius="2" Background="{ThemeResource CsSuccessBrush}" />
+                                </Grid>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Bind AfterText, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                           Foreground="{ThemeResource CsTextPrimaryBrush}" />
+                            </Grid>
+                            <TextBlock Text="{x:Bind ResultText, Mode=OneWay}" Style="{StaticResource CsCaptionStyle}"
+                                       Visibility="{x:Bind IsCompleted, Mode=OneWay}" />
+
+                            <!-- Failed -->
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource CsChipTextBrush}" Visibility="{x:Bind IsFailed, Mode=OneWay}">
+                                <Run Text="{x:Bind ErrorTitle, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=". " /><Run Text="{x:Bind ErrorMessage, Mode=OneWay}" />
+                            </TextBlock>
+                            <HyperlinkButton Content="Details" Padding="0,0" FontSize="13" Margin="0,-6,0,0" Command="{x:Bind ShowErrorCommand}"
+                                             Visibility="{x:Bind TechnicalDetails, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

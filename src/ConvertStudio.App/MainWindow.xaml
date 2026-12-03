@@ -1,0 +1,115 @@
+<Window
+    x:Class="ConvertStudio.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Convert Studio">
+
+    <Grid x:Name="RootGrid" AllowDrop="True" DragOver="OnRootDragOver" Drop="OnRootDrop" Background="{ThemeResource CsBackgroundBrush}">
+        <Grid.Resources>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource CsLayer}" />
+            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{ThemeResource CsBorder}" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{ThemeResource CsNavSelected}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{ThemeResource CsNavSelected}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{ThemeResource CsNavSelected}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{ThemeResource CsNavSelected}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{ThemeResource CsNavSelected}" />
+            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{ThemeResource CsTextNav}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="{ThemeResource CsTextPrimary}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{ThemeResource CsTextPrimary}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="{ThemeResource CsTextPrimary}" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource CsAccent}" />
+            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="{ThemeResource CsBorder}" />
+            <x:Double x:Key="NavigationViewItemOnLeftMinHeight">40</x:Double>
+            <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+            <CornerRadius x:Key="NavigationViewContentGridCornerRadius">10,0,0,0</CornerRadius>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OnAddFilesAccelerator" />
+            <KeyboardAccelerator Key="Number1" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number2" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number3" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number4" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number5" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number6" Modifiers="Control" Invoked="OnNavAccelerator" />
+            <KeyboardAccelerator Key="Number7" Modifiers="Control" Invoked="OnNavAccelerator" />
+        </Grid.KeyboardAccelerators>
+
+        <!-- Title bar -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="16,0,0,0" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Image Source="ms-appx:///Assets/Square44x44Logo.targetsize-24_altform-unplated.png" Width="18" Height="18" />
+                <TextBlock Text="Convert Studio" FontSize="13" VerticalAlignment="Center"
+                           Foreground="{ThemeResource CsTextPrimaryBrush}" />
+                <Border x:Name="PremiumBadge" Style="{StaticResource CsPillStyle}" Visibility="Collapsed" Background="Transparent">
+                    <TextBlock Text="PREMIUM" Style="{StaticResource CsPillTextStyle}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <NavigationView x:Name="Nav" Grid.Row="1"
+                        IsBackButtonVisible="Collapsed"
+                        IsPaneToggleButtonVisible="False"
+                        IsSettingsVisible="False"
+                        PaneDisplayMode="Left"
+                        OpenPaneLength="220"
+                        CompactModeThresholdWidth="900"
+                        ExpandedModeThresholdWidth="1100"
+                        IsTitleBarAutoPaddingEnabled="False"
+                        SelectionChanged="OnNavSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Convert" Tag="home" ToolTipService.ToolTip="Convert any file (Ctrl+1)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8AB;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem Content="Video" Tag="video" ToolTipService.ToolTip="Video converter (Ctrl+2)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE714;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Audio" Tag="audio" ToolTipService.ToolTip="Audio converter (Ctrl+3)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8D6;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Image" Tag="image" ToolTipService.ToolTip="Image converter (Ctrl+4)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE91B;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Compress" Tag="compress" ToolTipService.ToolTip="Compression Studio (Ctrl+5)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE73F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem x:Name="QueueItem" Content="Queue" Tag="queue" ToolTipService.ToolTip="Conversion queue (Ctrl+6)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="QueueBadge" Visibility="Collapsed" Background="{ThemeResource CsAccentBrush}" Foreground="{ThemeResource CsOnAccentBrush}" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem Content="History" Tag="history" ToolTipService.ToolTip="Conversion history (Ctrl+7)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="PremiumItem" Content="Get Premium" Tag="premium">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE734;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Settings" Tag="settings">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Frame x:Name="ContentFrame" Navigated="OnFrameNavigated">
+                <Frame.ContentTransitions>
+                    <TransitionCollection>
+                        <NavigationThemeTransition>
+                            <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                                <EntranceNavigationTransitionInfo />
+                            </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                        </NavigationThemeTransition>
+                    </TransitionCollection>
+                </Frame.ContentTransitions>
+            </Frame>
+        </NavigationView>
+    </Grid>
+</Window>

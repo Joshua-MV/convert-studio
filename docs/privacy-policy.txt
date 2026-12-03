@@ -1,0 +1,75 @@
+Convert Studio Privacy Policy
+
+Last updated: 25 November 2026
+Applies to: Convert Studio 1.0 for Windows
+Publisher: Joshua Varghese
+
+
+Summary
+
+Convert Studio converts and compresses your videos, music and images on your own PC. Your files are never uploaded. There is no account, no advertising and no tracking.
+
+
+What Convert Studio does not do
+
+Convert Studio does not upload your files anywhere. All conversion happens locally on your computer.
+
+Convert Studio does not require an account, sign-in or registration.
+
+Convert Studio does not show advertising and does not contain advertising software.
+
+Convert Studio does not collect analytics or usage data. It does not send your file names, folder locations or file contents to the publisher or to anyone else.
+
+Convert Studio does not use any online, cloud or AI service to process your files.
+
+
+Network use
+
+Convert Studio itself does not connect to the internet. The only online activity related to the app is handled by Windows and the Microsoft Store:
+
+Checking whether you own Convert Studio Premium, so that paid features can be unlocked. Windows remembers your purchase, so it keeps working offline.
+
+Buying Convert Studio Premium. The purchase is handled entirely by the Microsoft Store. Convert Studio never sees your payment details.
+
+Installing app updates through the Microsoft Store.
+
+This activity is covered by the Microsoft Privacy Statement at https://privacy.microsoft.com/privacystatement
+
+The media engine inside Convert Studio is also blocked from opening internet addresses. Playlist files or link files that point to other locations are refused.
+
+
+Information stored on your PC
+
+Convert Studio keeps a small amount of information on your own computer, in the app's private storage inside your Windows user profile. None of it is sent anywhere. Uninstalling the app removes all of it.
+
+Settings: your chosen theme, default formats and quality, default output folder and performance options. These remember your preferences. You can reset them in Settings.
+
+Saved presets (Premium): the names and output settings of presets you save, and a destination folder if you chose one. You can delete presets from the Presets menu.
+
+Conversion history: the names and folder locations of files you converted, their formats and sizes, the date and whether the conversion succeeded. This helps you find and reopen converted files. The history never contains the files themselves. You can clear it at any time, or turn history off in Settings so nothing new is recorded.
+
+Preview images: small thumbnails of files you add, used only to show previews in the app. They are deleted when you close the app.
+
+Temporary files: while a conversion is running, the unfinished file is kept under a temporary name so it is never mistaken for a finished file. It is removed automatically when the conversion ends.
+
+Diagnostic log: technical information such as times, error types and the media engine version, used for troubleshooting. Your user name and file names are not recorded. The log is deleted automatically after 7 days.
+
+
+Your files
+
+Convert Studio can only open files that you choose yourself, by browsing, by dragging and dropping, or by using Open with. It saves new files only to the location you choose. It never replaces an existing file without asking you first, and it never changes or deletes your original files.
+
+
+Children
+
+Convert Studio does not collect personal information from anyone, including children.
+
+
+Changes to this policy
+
+If this policy changes, the updated version will be published at this address and included with the app update.
+
+
+Contact
+
+If you have any questions about this policy or about Convert Studio, please use the support contact shown on the Convert Studio page in the Microsoft Store.

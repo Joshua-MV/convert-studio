@@ -1,0 +1,12 @@
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+*.binlog
+TestResults/
+
+# FFmpeg binaries are fetched by tools/update-ffmpeg.ps1 (checksum-verified), not committed.
+tools/ffmpeg/*.exe
+tools/ffmpeg/*.dll
+tools/_download/

@@ -1,0 +1,13 @@
+{
+  "premiumStoreId": "9NHHMVTVCLWX",
+  "premiumDisplayName": "Convert Studio Premium",
+  "free": {
+    "maxFilesPerConversion": 1,
+    "videoFormats": [ "mp4", "webm" ],
+    "audioFormats": [ "mp3", "m4a", "wav", "flac", "ogg" ],
+    "imageFormats": [ "png", "jpeg", "webp", "bmp" ],
+    "presets": [ "Original", "High", "Balanced", "Small" ],
+    "hardwareAcceleration": false,
+    "savedPresets": false
+  }
+}

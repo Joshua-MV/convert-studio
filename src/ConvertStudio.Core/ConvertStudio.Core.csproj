@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ConvertStudio.Core</RootNamespace>
+    <!-- Required by the LibraryImport source generator for P/Invoke marshalling; no hand-written unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Platforms>x64;ARM64</Platforms>
+  </PropertyGroup>
+
+  <!--
+    The development licence provider (simulated Store purchases) only exists in Debug builds.
+    Release builds never define DEV_LICENSING, so the simulator type is not compiled into them.
+    tools/verify-release.ps1 checks this on the built Release assembly.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);DEV_LICENSING</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="GuardAgainstDevLicensingInRelease" BeforeTargets="CoreCompile" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="$(DefineConstants.Contains('DEV_LICENSING'))" Text="DEV_LICENSING must never be defined in Release builds." />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Licensing\entitlement-policy.json" LogicalName="ConvertStudio.Core.Licensing.entitlement-policy.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConvertStudio.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert Studio — Convert screen (studio console)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0A}
+a{color:#FF8A60}a:hover{color:#FFAA88}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.tray{background:#131312;border:1px solid #222220;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 30px 60px -40px rgba(0,0,0,.8)}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8C8A84;padding:1px 5px;border:1px solid #2E2E2B;border-bottom-width:2px;border-radius:4px}
+.ic{width:34px;height:34px;border-radius:9px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:#9C9A94}
+.ic:hover{background:#1C1C1B;color:#F2F0EB}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8C8A84;margin:0}
+.step{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.step b{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:#FF8A60}
+.step span{font-size:14px;font-weight:600;color:#F2F0EB}
+.card{background:#171716;border:1px solid #242422;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;height:150px;overflow:hidden}
+.badge{position:absolute;left:10px;top:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:3px 7px;border-radius:5px;background:rgba(14,14,13,.78);color:#F2F0EB}
+.dur{position:absolute;right:10px;bottom:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(14,14,13,.78);color:#E4E2DC}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.nm{font-size:14px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8C8A84;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #222220}
+.route{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#9C9A94}
+.route b{color:#FF8A60;font-weight:600}
+.tile{border:1px solid #262624;background:#0F0F0E;border-radius:12px;padding:12px 12px 11px;text-align:left;display:flex;flex-direction:column;gap:8px;position:relative}
+.tile.on{border-color:#FF6B3D;background:#1A120E;box-shadow:inset 0 0 0 1px #FF6B3D}
+.tile strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.tile small{font-size:11.5px;color:#9C9A94;margin-top:-4px}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#7E7C76;letter-spacing:.04em}
+.pips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.pips i{height:4px;border-radius:1px;background:#2A2A28}
+.pips i.f{background:#C9C7C1}
+.tile.on .pips i.f{background:#FF8A60}
+.mini{height:30px;border-radius:8px;border:1px solid #262624;background:#0F0F0E;font-size:12px;font-weight:500;color:#C9C7C1;padding:0 11px}
+.mini.on{border-color:#FF6B3D;color:#FFB79C;background:#1A120E}
+.tab{height:30px;padding:0 14px;border-radius:8px;border:0;background:transparent;font-size:13px;font-weight:500;color:#9C9A94;display:inline-flex;align-items:center;gap:8px}
+.tab.on{background:#232321;color:#F2F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div style="width:100%;min-height:1000px;background:#0B0B0A;background-image:radial-gradient(1200px 500px at 30% -10%,#1A1918 0%,rgba(11,11,10,0) 70%);color:#F2F0EB;font-family:'Instrument Sans',system-ui,sans-serif;display:flex;flex-direction:column">
+
+  <!-- Title bar -->
+  <header style="height:60px;display:flex;align-items:center;gap:16px;padding-left:20px;flex:none;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:10px;min-width:200px">
+      <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1E1E1D"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".1"/><path d="M43.49 22.36 A15 15 0 1 0 43.49 41.64" fill="none" stroke="#F2F0EB" stroke-width="7.5"/><rect x="43" y="28" width="8" height="8" rx="1.4" fill="#FF6B3D"/></svg>
+      <span style="font-size:14px;font-weight:600;letter-spacing:-.01em">Convert Studio</span>
+      <span class="mono" style="font-size:9.5px;font-weight:600;letter-spacing:.12em;padding:3px 6px;border-radius:5px;color:#FFB79C;background:#24160F;border:1px solid #4A2C1F">PREMIUM</span>
+    </div>
+    <nav aria-label="Modes" style="flex:1;display:flex;justify-content:center">
+      <div style="display:flex;gap:2px;padding:3px;border-radius:11px;background:#131312;border:1px solid #222220;flex-wrap:wrap">
+        <button class="tab on" aria-current="page">Convert</button>
+        <button class="tab">Video</button>
+        <button class="tab">Audio</button>
+        <button class="tab">Image</button>
+        <button class="tab">Compress</button>
+      </div>
+    </nav>
+    <div style="display:flex;align-items:center;gap:4px">
+      <button style="height:34px;padding:0 12px 0 8px;border-radius:17px;border:1px solid #2A2A28;background:#131312;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500" aria-label="Queue, 2 running">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#2E2E2B" stroke-width="2.4"/><circle cx="10" cy="10" r="7" fill="none" stroke="#FF6B3D" stroke-width="2.4" stroke-dasharray="18.5 44" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg>
+        Queue <span class="mono" style="color:#8C8A84">2</span>
+      </button>
+      <button class="ic" aria-label="History"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="ic" aria-label="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <span style="width:1px;height:20px;background:#262624;margin:0 6px"></span>
+      <button aria-label="Minimise" style="width:42px;height:60px;border:0;background:transparent;color:#8C8A84;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximise" style="width:42px;height:60px;border:0;background:transparent;color:#8C8A84;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="2" fill="none" stroke="currentColor"/></svg></button>
+      <button aria-label="Close" style="width:42px;height:60px;border:0;background:transparent;color:#8C8A84;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <div style="flex:1;display:flex;flex-wrap:wrap;gap:12px;padding:4px 12px 12px">
+
+    <!-- Left: media -->
+    <section class="tray" style="flex:999 1 560px;min-width:0;padding:30px 30px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+        <div>
+          <p class="lbl">4 files in · 24.2 MB</p>
+          <h1 style="margin:10px 0 0;font-size:48px;font-weight:600;letter-spacing:-.04em;line-height:.95">Convert</h1>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:18px">
+          <div style="text-align:right">
+            <p class="lbl">Out, estimated</p>
+            <p class="mono" style="margin:8px 0 0;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1">≈ 12.1–16.0<span style="font-size:14px;color:#9C9A94"> MB</span></p>
+          </div>
+          <div style="padding:7px 10px;border-radius:8px;background:#122017;border:1px solid #1F3A28;color:#8FD19E;font-size:12px;font-weight:600;white-space:nowrap">−42% approx.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" width="100%" height="150" aria-hidden="true"><rect width="320" height="150" fill="#D9C3A0"/><rect y="0" width="320" height="70" fill="#E6D2AE"/><circle cx="228" cy="44" r="18" fill="#F5E7C8"/><path d="M0 92l38-20 30 14 34-26 40 30 36-18 44 22 40-16 58 18v74H0z" fill="#B76A45"/><path d="M0 112l52-12 40 10 46-16 58 18 44-8 80 14v32H0z" fill="#8E4A31"/><rect x="60" y="118" width="40" height="18" rx="3" fill="#E9B23C"/><rect x="64" y="122" width="10" height="6" fill="#5B3A22"/><rect x="78" y="122" width="10" height="6" fill="#5B3A22"/><path d="M50 116h200" stroke="#4A2A1C" stroke-width="1"/></svg>
+            <span class="badge">MP4</span><span class="dur">0:20</span>
+          </div>
+          <div class="body">
+            <div><p class="nm">Holiday in Lisbon.mp4</p><p class="md">1920×1080 · 30fps · H.264 · 14.2 MB</p></div>
+            <div class="foot">
+              <span class="route">MP4 <svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5h22" stroke="#3A3A37" stroke-dasharray="2 3"/><rect x="23" y="2" width="6" height="6" rx="1" fill="#FF6B3D"/></svg><b>MP4</b></span>
+              <span class="mono" style="font-size:12px;color:#C9C7C1">≈ 7.8–10.1 MB</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" width="100%" height="150" aria-hidden="true"><rect width="320" height="150" fill="#2C3035"/><rect width="110" height="150" fill="#383D43"/><rect x="250" y="20" width="44" height="80" rx="3" fill="#3F454B"/><circle cx="182" cy="62" r="24" fill="#C9A68C"/><path d="M128 150c6-40 28-56 54-56s48 16 54 56z" fill="#1E2124"/><path d="M168 96l14 14 14-14" fill="none" stroke="#5E6670" stroke-width="3"/><circle cx="60" cy="48" r="30" fill="#4A5056" opacity=".6"/></svg>
+            <span class="badge">MOV</span><span class="dur">0:12</span>
+          </div>
+          <div class="body">
+            <div><p class="nm">Interview take 3.mov</p><p class="md">1280×720 · 25fps · ProRes · 9.6 MB</p></div>
+            <div class="foot">
+              <span class="route">MOV <svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5h22" stroke="#3A3A37" stroke-dasharray="2 3"/><rect x="23" y="2" width="6" height="6" rx="1" fill="#FF6B3D"/></svg><b>MP4</b></span>
+              <span class="mono" style="font-size:12px;color:#C9C7C1">≈ 4.1–5.6 MB</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb" style="background:#161615;display:flex;align-items:center;justify-content:center;padding:0 22px">
+            <div aria-hidden="true" style="display:flex;align-items:center;gap:3px;width:100%;height:80px">
+              <span style="flex:1;border-radius:2px;background:#C9C7C1;height:18%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:34%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:52%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:40%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:66%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:80%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:58%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:44%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:72%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:90%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:64%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:48%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:30%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:56%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:76%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:62%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:38%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:26%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:50%"></span><span style="flex:1;border-radius:2px;background:#C9C7C1;height:70%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:84%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:60%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:42%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:34%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:58%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:78%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:68%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:46%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:28%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:40%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:62%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:74%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:56%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:36%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:24%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:44%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:66%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:52%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:32%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:20%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:38%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:54%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:42%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:28%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:18%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:30%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:22%"></span><span style="flex:1;border-radius:2px;background:#4A4945;height:14%"></span>
+            </div>
+            <span class="badge">FLAC</span><span class="dur">0:30</span>
+          </div>
+          <div class="body">
+            <div><p class="nm">Morning Light.flac</p><p class="md">48 kHz · Stereo · 24-bit · 401 KB</p></div>
+            <div class="foot">
+              <span class="route">FLAC <svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5h22" stroke="#3A3A37" stroke-dasharray="2 3"/><rect x="23" y="2" width="6" height="6" rx="1" fill="#FF6B3D"/></svg><b>M4A</b></span>
+              <span class="mono" style="font-size:12px;color:#C9C7C1">≈ 230–290 KB</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" style="border-color:#3D3218">
+          <div class="thumb" style="display:flex;align-items:center;justify-content:center;background:#FFFFFF">
+            <div aria-hidden="true" style="position:absolute;left:0;top:0;bottom:0;width:50%;background-color:#262624;background-image:linear-gradient(45deg,#33332F 25%,transparent 25%,transparent 75%,#33332F 75%),linear-gradient(45deg,#33332F 25%,transparent 25%,transparent 75%,#33332F 75%);background-size:14px 14px;background-position:0 0,7px 7px"></div>
+            <div aria-hidden="true" style="position:absolute;left:50%;top:0;bottom:0;border-left:1.5px dashed #FF6B3D"></div>
+            <svg viewBox="0 0 64 64" width="70" height="70" aria-hidden="true" style="position:relative"><path d="M43.49 22.36 A15 15 0 1 0 43.49 41.64" fill="none" stroke="#7E7C76" stroke-width="7"/><rect x="43.5" y="28.5" width="7" height="7" rx="1.4" fill="#FF6B3D"/></svg>
+            <span class="badge">PNG</span><span class="dur" style="background:#161615">before · after</span>
+          </div>
+          <div class="body">
+            <div><p class="nm">Logo with transparency.png</p><p class="md">800×600 · Transparency · 3 KB</p></div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#1A160E;border:1px solid #3D3218">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FD19E" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+              <span style="font-size:12.5px;color:#E9DDC4">Transparent areas filled with</span>
+              <div role="radiogroup" aria-label="Fill colour" style="display:flex;gap:6px">
+                <button role="radio" aria-checked="true" aria-label="White" style="width:20px;height:20px;border-radius:50%;border:0;background:#FFFFFF;box-shadow:0 0 0 2px #1A160E,0 0 0 3.5px #FF6B3D"></button>
+                <button role="radio" aria-checked="false" aria-label="Black" style="width:20px;height:20px;border-radius:50%;border:1px solid #3A3A37;background:#000000"></button>
+                <button role="radio" aria-checked="false" aria-label="Light grey" style="width:20px;height:20px;border-radius:50%;border:0;background:#D6D5D0"></button>
+              </div>
+              <button style="margin-left:auto;border:0;background:transparent;font-size:12px;color:#C9B48A;text-decoration:underline;padding:0">Keep as PNG</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Ledger -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><p class="lbl">Size ledger</p><span style="font-size:12px;color:#8C8A84">Estimated. The final size depends on the content.</span></div>
+        <div aria-hidden="true" style="display:flex;height:14px;gap:2px">
+          <div style="flex:14.2;background:#3A3A37;border-radius:3px 0 0 3px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:62%;background:#FF6B3D;border-radius:3px 0 0 3px"></div></div>
+          <div style="flex:9.6;background:#3A3A37;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:50%;background:#FF8A60"></div></div>
+          <div style="flex:.8;background:#3A3A37;border-radius:0 3px 3px 0;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:#FFB79C"></div></div>
+        </div>
+        <div style="display:flex;gap:18px;font-size:11.5px;color:#9C9A94;flex-wrap:wrap" class="mono">
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#FF6B3D"></span>Lisbon</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#FF8A60"></span>Interview</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#FFB79C"></span>Audio + image</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#3A3A37"></span>Saved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: spec -->
+    <aside class="tray" aria-label="Output" style="flex:1 0 370px;max-width:420px;display:flex;flex-direction:column">
+      <div style="padding:26px 26px 0;display:flex;justify-content:space-between;align-items:center">
+        <p class="lbl">Output</p>
+        <button style="height:28px;padding:0 10px;border-radius:8px;border:1px solid #2A2A28;background:#0F0F0E;font-size:12px;color:#C9C7C1;display:inline-flex;align-items:center;gap:6px">Preset · <span style="color:#F2F0EB">Phone video</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+
+      <div style="padding:22px 26px;display:flex;flex-direction:column;gap:28px;flex:1">
+        <div>
+          <p class="step"><b>01</b><span>Format</span></p>
+          <p class="lbl" style="margin:0 0 8px">Video</p>
+          <div role="radiogroup" aria-label="Video format" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <button class="tile on" role="radio" aria-checked="true">
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="position:absolute;top:13px;right:13px"><rect width="10" height="10" rx="2" fill="#FF6B3D"/></svg>
+              <strong>MP4</strong><small>Plays almost everywhere</small>
+              <span class="spec"><span>PLAYS</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span>SIZE</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></span>
+            </button>
+            <button class="tile" role="radio" aria-checked="false">
+              <strong>WebM</strong><small>Small, made for the web</small>
+              <span class="spec"><span>PLAYS</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span>SIZE</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></span>
+            </button>
+            <button class="tile" role="radio" aria-checked="false">
+              <strong>MKV</strong><small>Keeps every track</small>
+              <span class="spec"><span>PLAYS</span><span class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span><span>SIZE</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></span>
+            </button>
+            <button class="tile" role="radio" aria-checked="false">
+              <strong>MOV</strong><small>For Apple editing apps</small>
+              <span class="spec"><span>PLAYS</span><span class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span>SIZE</span><span class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span></span>
+            </button>
+          </div>
+          <div style="display:flex;gap:24px;margin-top:16px;flex-wrap:wrap">
+            <div><p class="lbl" style="margin:0 0 8px">Audio</p><div role="radiogroup" aria-label="Audio format" style="display:flex;gap:6px"><button class="mini" role="radio" aria-checked="false">MP3</button><button class="mini on" role="radio" aria-checked="true">M4A</button><button class="mini" role="radio" aria-checked="false">FLAC</button></div></div>
+            <div><p class="lbl" style="margin:0 0 8px">Image</p><div role="radiogroup" aria-label="Image format" style="display:flex;gap:6px"><button class="mini" role="radio" aria-checked="false">PNG</button><button class="mini on" role="radio" aria-checked="true">JPEG</button><button class="mini" role="radio" aria-checked="false">WebP</button></div></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="step"><b>02</b><span>Quality</span></p>
+          <div role="radiogroup" aria-label="Quality" style="position:relative;display:flex;flex-direction:column;align-items:center">
+            <svg viewBox="0 0 320 160" width="100%" style="max-width:320px" role="img" aria-label="Quality gauge set to Balanced">
+              <line x1="70.0" y1="140.0" x2="58.0" y2="140.0" stroke="#FF8A60" stroke-width="2" stroke-linecap="round"></line><line x1="64.5" y1="130.0" x2="58.6" y2="129.3" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="66.1" y1="120.0" x2="60.2" y2="118.8" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="68.7" y1="110.3" x2="63.0" y2="108.5" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="72.3" y1="101.0" x2="66.8" y2="98.5" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="82.1" y1="95.0" x2="71.7" y2="89.0" stroke="#FF8A60" stroke-width="2" stroke-linecap="round"></line><line x1="82.3" y1="83.6" x2="77.5" y2="80.0" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="88.7" y1="75.8" x2="84.2" y2="71.7" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="95.8" y1="68.7" x2="91.7" y2="64.2" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="103.6" y1="62.3" x2="100.0" y2="57.5" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="112.0" y1="56.9" x2="109.0" y2="51.7" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="121.0" y1="52.3" x2="118.5" y2="46.8" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="130.3" y1="48.7" x2="128.5" y2="43.0" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="140.0" y1="46.1" x2="138.8" y2="40.2" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="150.0" y1="44.5" x2="149.3" y2="38.6" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="160.0" y1="44.0" x2="160.0" y2="38.0" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="170.0" y1="44.5" x2="170.7" y2="38.6" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="180.0" y1="46.1" x2="181.2" y2="40.2" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="189.7" y1="48.7" x2="191.5" y2="43.0" stroke="#7A3A22" stroke-width="1.2" stroke-linecap="round"></line><line x1="199.0" y1="52.3" x2="201.5" y2="46.8" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="208.0" y1="56.9" x2="211.0" y2="51.7" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="216.4" y1="62.3" x2="220.0" y2="57.5" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="224.2" y1="68.7" x2="228.3" y2="64.2" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="231.3" y1="75.8" x2="235.8" y2="71.7" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="237.7" y1="83.6" x2="242.5" y2="80.0" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="237.9" y1="95.0" x2="248.3" y2="89.0" stroke="#5A5955" stroke-width="2" stroke-linecap="round"></line><line x1="247.7" y1="101.0" x2="253.2" y2="98.5" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="251.3" y1="110.3" x2="257.0" y2="108.5" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="253.9" y1="120.0" x2="259.8" y2="118.8" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="255.5" y1="130.0" x2="261.4" y2="129.3" stroke="#2E2E2B" stroke-width="1.2" stroke-linecap="round"></line><line x1="250.0" y1="140.0" x2="262.0" y2="140.0" stroke="#5A5955" stroke-width="2" stroke-linecap="round"></line>
+              <path d="M50 140 A110 110 0 0 1 270 140" fill="none" stroke="#242422" stroke-width="3"/>
+              <path d="M50 140 A110 110 0 0 1 197.6 36.6" fill="none" stroke="#FF6B3D" stroke-width="3"/>
+              <text x="45.7" y="76" text-anchor="end" font-size="11" fill="#9C9A94" font-family="Instrument Sans, sans-serif">Original</text>
+              <text x="112" y="16" text-anchor="middle" font-size="11" fill="#9C9A94" font-family="Instrument Sans, sans-serif">Best</text>
+              <text x="208" y="16" text-anchor="middle" font-size="11.5" font-weight="600" fill="#F2F0EB" font-family="Instrument Sans, sans-serif">Balanced</text>
+              <text x="274.3" y="76" text-anchor="start" font-size="11" fill="#9C9A94" font-family="Instrument Sans, sans-serif">Smaller</text>
+              <path d="M160 140 L192.8 50.9" stroke="#F2F0EB" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="160" cy="140" r="9" fill="#131312" stroke="#F2F0EB" stroke-width="2"/>
+              <circle cx="160" cy="140" r="3" fill="#FF6B3D"/>
+            </svg>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;margin-top:6px">
+              <button role="radio" aria-checked="false" style="height:26px;border:0;border-radius:6px;background:transparent;font-size:11px;color:#8C8A84">Original</button>
+              <button role="radio" aria-checked="false" style="height:26px;border:0;border-radius:6px;background:transparent;font-size:11px;color:#8C8A84">Best</button>
+              <button role="radio" aria-checked="true" style="height:26px;border:0;border-radius:6px;background:#232321;font-size:11px;font-weight:600;color:#F2F0EB">Balanced</button>
+              <button role="radio" aria-checked="false" style="height:26px;border:0;border-radius:6px;background:transparent;font-size:11px;color:#8C8A84">Smaller</button>
+            </div>
+            <p style="margin:10px 0 0;font-size:12.5px;color:#9C9A94">Great quality at a sensible size.</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="step"><b>03</b><span>Save to</span></p>
+          <button style="width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid #262624;background:#0F0F0E;display:flex;align-items:center;gap:10px;font-size:13px;color:#C9C7C1;box-sizing:border-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Next to each original<span class="mono" style="margin-left:auto;font-size:10.5px;color:#7E7C76">never overwrites</span></button>
+        </div>
+      </div>
+
+      <div style="padding:0 26px 26px;display:flex;flex-direction:column;gap:10px">
+        <button style="height:56px;border-radius:14px;border:0;background:#FF6B3D;color:#1A0C06;font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12),0 14px 30px -16px rgba(255,107,61,.7)">
+          <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><path d="M43.49 22.36 A15 15 0 1 0 43.49 41.64" fill="none" stroke="#1A0C06" stroke-width="8"/><rect x="43" y="28" width="8" height="8" rx="1.4" fill="#1A0C06"/></svg>
+          Convert 4 files
+          <span class="mono" style="font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(26,12,6,.14);color:#3A1A0C">Ctrl ↵</span>
+        </button>
+        <p style="margin:0;font-size:11.5px;color:#7E7C76;text-align:center">Runs in the background at low priority · H.264 on your graphics card</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer style="height:30px;flex:none;display:flex;align-items:center;gap:20px;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7E7C76;flex-wrap:wrap">
+    <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#8FD19E"></span>Engine ready</span>
+    <span>GPU · NVIDIA H.264 / HEVC / AV1</span>
+    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Local only · nothing leaves this PC</span>
+  </footer>
+</div>
+</body>
+</html>

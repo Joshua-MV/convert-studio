@@ -1,0 +1,242 @@
+<Page
+    x:Class="ConvertStudio.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Page.Resources>
+        <Style x:Key="RowStyle" TargetType="Grid">
+            <Setter Property="Padding" Value="20,14" />
+            <Setter Property="ColumnSpacing" Value="24" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CsBorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="MinHeight" Value="64" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource CsBodyStyle}" />
+        <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource CsCaptionStyle}">
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+        <Style x:Key="SectionHeader" TargetType="TextBlock" BasedOn="{StaticResource CsSectionTitleStyle}">
+            <Setter Property="Margin" Value="2,0,0,10" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Padding="32,28,32,40" Spacing="28" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Settings" Style="{StaticResource CsPageTitleStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.VersionText}" Style="{StaticResource CsPageSubtitleStyle}" />
+            </StackPanel>
+
+            <!-- Appearance -->
+            <StackPanel>
+                <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Theme" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Light, dark, or match Windows." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" MinWidth="200" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                                  SelectedItem="{x:Bind ViewModel.Theme, Mode=TwoWay}" AutomationProperties.Name="Theme" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Output -->
+            <StackPanel>
+                <TextBlock Text="Output" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Default destination" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="{x:Bind ViewModel.OutputFolderText, Mode=OneWay}" Style="{StaticResource RowHint}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Content="Reset" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ResetOutputFolderCommand}"
+                                        Visibility="{x:Bind ViewModel.HasCustomOutputFolder, Mode=OneWay}" />
+                                <Button Content="Choose folder…" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ChooseOutputFolderCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Video defaults" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Format and quality chosen when you open the video converter." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.VideoFormatOptions}" SelectedItem="{x:Bind ViewModel.VideoFormat, Mode=TwoWay}" AutomationProperties.Name="Default video format" />
+                            <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.PresetOptions}" SelectedItem="{x:Bind ViewModel.VideoPreset, Mode=TwoWay}" AutomationProperties.Name="Default video quality" />
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Audio defaults" Style="{StaticResource RowTitle}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.AudioFormatOptions}" SelectedItem="{x:Bind ViewModel.AudioFormat, Mode=TwoWay}" AutomationProperties.Name="Default audio format" />
+                            <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.PresetOptions}" SelectedItem="{x:Bind ViewModel.AudioPreset, Mode=TwoWay}" AutomationProperties.Name="Default audio quality" />
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Image defaults" Style="{StaticResource RowTitle}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.ImageFormatOptions}" SelectedItem="{x:Bind ViewModel.ImageFormat, Mode=TwoWay}" AutomationProperties.Name="Default image format" />
+                            <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.PresetOptions}" SelectedItem="{x:Bind ViewModel.ImagePreset, Mode=TwoWay}" AutomationProperties.Name="Default image quality" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Performance -->
+            <StackPanel>
+                <TextBlock Text="Performance" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Simultaneous conversions" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="More at once can be faster for small files but uses more of your PC. Automatic picks a safe number for this processor." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" MinWidth="200" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.ConcurrencyOptions}"
+                                      SelectedItem="{x:Bind ViewModel.Concurrency, Mode=TwoWay}" AutomationProperties.Name="Simultaneous conversions" />
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="Hardware acceleration" Style="{StaticResource RowTitle}" />
+                                    <Border Style="{StaticResource CsPillStyle}" Visibility="{x:Bind ViewModel.HardwareLocked, Mode=OneWay}">
+                                        <TextBlock Text="PREMIUM" Style="{StaticResource CsPillTextStyle}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.HardwareText, Mode=OneWay}" Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.HardwareToggle, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0"
+                                          IsEnabled="{x:Bind ViewModel.HardwareAllowed, Mode=OneWay}" AutomationProperties.Name="Hardware acceleration" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Privacy and storage -->
+            <StackPanel>
+                <TextBlock Text="Privacy and storage" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE72E;" FontSize="18" Foreground="{ThemeResource CsAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Your files stay on this PC" Style="{StaticResource RowTitle}" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="Every conversion runs locally. Convert Studio doesn't upload files, has no account, no advertising and no analytics. The only network use is the Microsoft Store checking your Premium purchase and delivering updates." />
+                                <HyperlinkButton Content="Read the privacy statement" Padding="0,4" Command="{x:Bind ViewModel.OpenLegalCommand}" CommandParameter="PRIVACY.md" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Conversion history" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Keeps file names, sizes and locations of past conversions on this PC." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <Button Content="Clear" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ClearHistoryCommand}" />
+                                <ToggleSwitch IsOn="{x:Bind ViewModel.HistoryEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" AutomationProperties.Name="Conversion history" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Preview thumbnails" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Small previews are created in Convert Studio's private temporary folder and deleted when you quit." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.ShowThumbnails, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" AutomationProperties.Name="Preview thumbnails" />
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Clean up temporary files at start-up" Style="{StaticResource RowTitle}" />
+                                <TextBlock Style="{StaticResource RowHint}" Text="Removes unfinished files left behind if the app or PC stopped unexpectedly. Only files Convert Studio created are touched." />
+                                <TextBlock Text="{x:Bind ViewModel.CleanupResult, Mode=OneWay}" Style="{StaticResource RowHint}" Foreground="{ThemeResource CsSuccessBrush}"
+                                           Visibility="{x:Bind ViewModel.CleanupResult, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <Button Content="Clean now" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.CleanTempNowCommand}" />
+                                <ToggleSwitch IsOn="{x:Bind ViewModel.CleanTempOnStart, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" AutomationProperties.Name="Clean up temporary files at start-up" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Notify me when conversions finish" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Shows a Windows notification if Convert Studio is in the background." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.Notifications, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" AutomationProperties.Name="Notifications" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Premium -->
+            <StackPanel>
+                <TextBlock Text="Licence" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind ViewModel.LicenceText, Mode=OneWay}" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Premium is a one-time purchase from the Microsoft Store. No subscription, no account with us." Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="Restore purchase" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.RestoreCommand}" />
+                            <Button Content="See Premium" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.ShowPremiumCommand}"
+                                    Visibility="{x:Bind ViewModel.IsPremium, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Developer (Debug builds only) -->
+            <StackPanel x:Name="DeveloperSection" x:Load="{x:Bind ViewModel.IsDevelopmentBuild}">
+                <TextBlock Text="Developer (debug builds only)" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}" BorderBrush="{ThemeResource CsWarningBrush}">
+                    <StackPanel x:Name="DeveloperContent" Padding="20,16" Spacing="12" Loaded="OnDeveloperContentLoaded" />
+                </Border>
+            </StackPanel>
+
+            <!-- About -->
+            <StackPanel>
+                <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource CsPanelStyle}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource RowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Image Source="ms-appx:///Assets/AppLogo96.png" Width="40" Height="40" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Convert Studio" Style="{StaticResource RowTitle}" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource RowHint}">
+                                    <Run Text="{x:Bind ViewModel.VersionText}" /><Run Text="  ·  Media engine: " /><Run Text="{x:Bind ViewModel.EngineText, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Style="{StaticResource RowStyle}" BorderThickness="0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Third-party software" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Convert Studio uses FFmpeg under the LGPL, and other open-source components." Style="{StaticResource RowHint}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Content="Licences" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.OpenLegalCommand}" CommandParameter="THIRD_PARTY_LICENSES.md" />
+                                <Button Content="Logs" Style="{StaticResource CsSecondaryButtonStyle}" Command="{x:Bind ViewModel.OpenLogsCommand}"
+                                        ToolTipService.ToolTip="Local diagnostic logs. They never leave this PC." />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>ConvertStudio</RootNamespace>
+    <AssemblyName>ConvertStudio</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Program.cs provides Main (single-instance redirection). -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefaultLanguage>en-GB</DefaultLanguage>
+
+    <!-- Version: keep in sync with Identity/@Version in Package.appxmanifest. -->
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>Convert Studio</Company>
+    <Product>Convert Studio</Product>
+
+    <!--
+      Development builds run unpackaged (no MSIX identity) and carry the Windows App SDK runtime with them.
+      Store builds pass -p:WindowsPackageType=MSIX (see tools/package.ps1 and MICROSOFT_STORE_RELEASE.md).
+    -->
+    <WindowsPackageType Condition="'$(WindowsPackageType)' == ''">None</WindowsPackageType>
+    <WindowsAppSDKSelfContained Condition="'$(WindowsPackageType)' == 'None'">true</WindowsAppSDKSelfContained>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxBundle>Never</AppxBundle>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);DEV_LICENSING</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <Target Name="GuardAgainstDevLicensingInRelease" BeforeTargets="CoreCompile" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="$(DefineConstants.Contains('DEV_LICENSING'))" Text="DEV_LICENSING must never be defined in Release builds." />
+  </Target>
+
+  <ItemGroup>
+    <!--
+      Only the Windows App SDK components the app uses (UI and core Windows features). The all-in-one
+      Microsoft.WindowsAppSDK package also bundles the AI/ML libraries (onnxruntime, DirectML), adding ~40 MB
+      to the install and ~17 MB to the download for features Convert Studio doesn't use.
+    -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.5" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.6.5" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.6.5" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConvertStudio.Core\ConvertStudio.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Bundled media engine (LGPL FFmpeg, shared build). Only ffmpeg/ffprobe and their DLLs are shipped. -->
+  <ItemGroup>
+    <Content Include="..\..\tools\ffmpeg\ffmpeg.exe;..\..\tools\ffmpeg\ffprobe.exe;..\..\tools\ffmpeg\*.dll;..\..\tools\ffmpeg\LICENSE.txt"
+             Link="ffmpeg\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\..\tools\ffmpeg\ffmpeg-manifest.json" LogicalName="ConvertStudio.ffmpeg-manifest.json" Condition="Exists('..\..\tools\ffmpeg\ffmpeg-manifest.json')" />
+    <Content Include="..\..\THIRD_PARTY_LICENSES.md;..\..\PRIVACY.md" Link="Legal\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\PRIVACY.md')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+
+</Project>
